@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: fit3-pulse-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     # macOS 26 is the current Apple Silicon runner image. A separate Linux
