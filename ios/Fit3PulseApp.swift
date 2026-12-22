@@ -45,7 +45,7 @@ final class Fit3PulseManager: NSObject, ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var savedPeripheralID: UUID? {
-        get { defaults.string(forKey: "fit3pulse.peripheral") .flatMap(UUID.init(uuidString:)) }
+        get { defaults.string(forKey: "fit3pulse.peripheral").flatMap(UUID.init(uuidString:)) }
         set { defaults.set(newValue?.uuidString, forKey: "fit3pulse.peripheral") }
     }
 
@@ -225,7 +225,7 @@ final class Fit3PulseManager: NSObject, ObservableObject {
                 transportMtu: transportMtu,
                 maxFrame: peripheral.maximumWriteValueLength(for: writeType)
             )
-            writeQueue.append(contentsOf: frames.map(Data.init))
+            writeQueue.append(contentsOf: frames.map { Data($0) })
             pumpWrites()
         } catch {
             status = "Falha ao enviar comando à pulseira"
