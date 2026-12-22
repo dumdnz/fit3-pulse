@@ -21,8 +21,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          latest_sha="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+          if [ "$RUN_SHA" != "$latest_sha" ]; then
+            echo "A newer commit exists; skipping this stale build."
+            exit 0
+          fi
           jobs_json="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?per_page=100")"
           unstarted="$(jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and ((.steps // []) | length == 0))] | length' <<< "$jobs_json")"
           if [ "$unstarted" -gt 0 ]; then
