@@ -17,6 +17,7 @@ targets:
       - package: Fit3Kit
         product: Fit3Kit
     info:
+      path: Info.plist
       properties:
         CFBundleDisplayName: Fit3 Pulse
         NSBluetoothAlwaysUsageDescription: "O Fit3 Pulse usa Bluetooth para conectar à Galaxy Fit3 e receber a frequência cardíaca."
