@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fit3-pulse-build-${{ github.ref }}
+  group: fit3-pulse-build-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
