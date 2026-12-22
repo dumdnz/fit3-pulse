@@ -1,0 +1,33 @@
+name: Retry unstarted macOS build
+
+on:
+  workflow_run:
+    workflows: ["Build Fit3 Pulse"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry only if GitHub never assigned a macOS runner
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GH_REPO: \${{ github.repository }}
+          RUN_ID: \${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          jobs_json="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?per_page=100")"
+          unstarted="$(jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and ((.steps // []) | length == 0))] | length' <<< "$jobs_json")"
+          if [ "$unstarted" -gt 0 ]; then
+            echo "No runner acquired; requesting a safe retry."
+            gh run rerun "$RUN_ID" --failed --repo "$GH_REPO"
+          else
+            echo "At least one job step ran; not retrying a real build failure."
+          fi
