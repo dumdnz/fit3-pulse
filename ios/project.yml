@@ -15,6 +15,7 @@ targets:
       - Fit3PulseApp.swift
     dependencies:
       - package: Fit3Kit
+        product: Fit3Kit
     info:
       properties:
         CFBundleDisplayName: Fit3 Pulse
