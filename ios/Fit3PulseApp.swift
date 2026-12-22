@@ -61,7 +61,12 @@ final class Fit3PulseManager: NSObject, ObservableObject {
         userDisconnected = false
         bpm = nil
         guard central.state == .poweredOn else {
-            status = "Ative o Bluetooth do iPhone"
+            if central.state == .unknown || central.state == .resetting {
+                isConnecting = true
+                status = "Aguardando Bluetooth do iPhone…"
+            } else {
+                status = "Ative o Bluetooth do iPhone"
+            }
             return
         }
         if let id = savedPeripheralID,
@@ -350,6 +355,7 @@ extension Fit3PulseManager: CBCentralManagerDelegate {
             status = "Desconectado"
             return
         }
+        isConnecting = true
         status = "Conexão perdida · tentando reconectar…"
         schedule(2) { manager in
             guard let peripheral = manager.peripheral else { return }
