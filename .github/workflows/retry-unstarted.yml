@@ -27,7 +27,7 @@ jobs:
           unstarted="$(jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and ((.steps // []) | length == 0))] | length' <<< "$jobs_json")"
           if [ "$unstarted" -gt 0 ]; then
             echo "No runner acquired; requesting a safe retry."
-            gh run rerun "$RUN_ID" --failed --repo "$GH_REPO"
+            gh run rerun "$RUN_ID" --repo "$GH_REPO"
           else
             echo "At least one job step ran; not retrying a real build failure."
           fi
