@@ -1,35 +1,44 @@
 # Fit3 Pulse
 
-Aplicativo iOS simples para receber e exibir em tempo real a frequência cardíaca da Samsung Galaxy Fit3.
+Aplicativo iOS pessoal para conectar à Samsung Galaxy Fit3 e exibir a frequência cardíaca no iPhone.
 
-## O que faz
+## Comunicação com a Galaxy Fit3
 
-- Busca a pulseira por Bluetooth Low Energy.
-- Conecta ao serviço padrão Heart Rate (UUID `180D`).
-- Recebe notificações da característica Heart Rate Measurement (`2A37`).
-- Exibe o BPM em uma tela preta e branca.
+O aplicativo usa duas camadas Bluetooth:
 
-## Requisito da pulseira
+- **Samsung SAP sobre BLE**: handshake pelo serviço `1A1A`, canal de notificação e canal de escrita proprietários, negociação de MTU e sequência OOBE de configuração da pulseira.
+- **Heart Rate Service**: depois de abrir a sessão Samsung, procura o serviço BLE `180D` e ativa notificações da característica `2A37` para receber BPM.
 
-Na Galaxy Fit3, configure a medição de frequência cardíaca como **Contínua**. A leitura padrão BLE disponibiliza os valores que a pulseira está transmitindo; o aplicativo não inicia uma medição manual pelo protocolo Samsung.
+O protocolo SAP é fornecido pelo pacote [Fit3Kit](https://github.com/GokulArumugam/Fit3Bridge), fixado em um commit específico para tornar a compilação reproduzível. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e [LICENSE](LICENSE).
 
-## Compilação
+## Compilação sem Mac
 
-Cada push na branch `main` executa o GitHub Actions em um runner macOS e gera o arquivo `Fit3Pulse.ipa` como artefato. Não é necessário ter Mac ou Windows para compilar.
+O GitHub Actions compila o aplicativo em um runner macOS e publica o artefato `Fit3Pulse-IPA`. Se o GitHub cancelar uma execução antes de atribuir um runner, um workflow separado em Linux solicita novas tentativas automaticamente, limitado a cinco tentativas.
 
-1. Abra a aba **Actions** deste repositório.
+1. Abra a aba **Actions**.
 2. Entre na execução mais recente de **Build Fit3 Pulse**.
-3. Baixe o artefato **Fit3Pulse-IPA**.
+3. Aguarde o resultado **Success**.
+4. Baixe o artefato **Fit3Pulse-IPA**.
 
-O IPA é compilado sem assinatura. Para instalar no iPhone, será necessário usar um instalador de sideload que assine o aplicativo com seu Apple ID. A assinatura gratuita normalmente precisa ser renovada a cada 7 dias. A etapa de instalação deve ser validada no próprio iPhone antes de considerar o aplicativo pronto.
+O IPA é gerado sem assinatura. A instalação no iPhone exige um instalador de sideload que assine o app com seu Apple ID. A assinatura gratuita normalmente expira após sete dias. A instalação e a conexão precisam ser verificadas no aparelho real.
 
-## Limitações da primeira versão
+## Primeiro teste
 
-- O iPhone precisa manter o app em primeiro plano para esta primeira versão.
-- A busca filtra dispositivos cujo nome anunciado contenha “Fit3” ou “Galaxy”.
-- A leitura depende de a pulseira estar transmitindo dados de frequência cardíaca.
-- Não substitui equipamento médico.
+1. Deixe a Galaxy Fit3 próxima do iPhone e com Bluetooth ligado.
+2. Ative a medição contínua de frequência cardíaca na pulseira.
+3. Abra o Fit3 Pulse e toque em **CONECTAR**.
+4. Aceite o pedido de pareamento do iOS, se aparecer.
+5. Aguarde o handshake SAP, a configuração e a ativação do sensor.
+6. O BPM aparecerá quando a pulseira enviar a primeira leitura.
+
+Se a pulseira já estiver pareada com outro aplicativo, pode ser necessário encerrar essa conexão ou refazer o pareamento Bluetooth. Não redefina a pulseira antes de tentarmos o pareamento normal.
+
+## Limitações conhecidas
+
+- A primeira versão exige que o Fit3 Pulse permaneça aberto em primeiro plano para acompanhar os batimentos.
+- A disponibilidade do serviço `180D/2A37` depende do firmware e do estado da pulseira. O handshake SAP agora é implementado, mas a leitura deve ser validada com a Galaxy Fit3 física.
+- O app é experimental e não substitui equipamento médico.
 
 ## Tecnologias
 
-SwiftUI, CoreBluetooth, XcodeGen e GitHub Actions.
+SwiftUI, CoreBluetooth, Fit3Kit, Swift Package Manager, XcodeGen e GitHub Actions.
