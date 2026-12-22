@@ -5,16 +5,28 @@ on:
     branches: [main]
     paths:
       - "ios/**"
-      - ".github/workflows/ios-build.yml"
+      - ".github/workflows/**"
+      - "LICENSE"
+      - "THIRD_PARTY_NOTICES.md"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 30
+    # macOS 26 is the current Apple Silicon runner image. A separate Linux
+    # workflow retries only scheduler cancellations before the first step.
+    runs-on: macos-26
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -22,6 +34,10 @@ jobs:
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
+
+      - name: Resolve Swift packages
+        working-directory: ios
+        run: xcodebuild -resolvePackageDependencies -project Fit3Pulse.xcodeproj -scheme Fit3Pulse
 
       - name: Build for iPhone
         working-directory: ios
@@ -42,8 +58,11 @@ jobs:
       - name: Package IPA
         working-directory: ios
         run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/Fit3Pulse.app"
+          test -d "$APP_PATH"
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Fit3Pulse.app Payload/
+          cp -R "$APP_PATH" Payload/
           zip -qry Fit3Pulse.ipa Payload
           test -s Fit3Pulse.ipa
 
@@ -60,3 +79,4 @@ jobs:
         with:
           name: Fit3Pulse-build-log
           path: ios/xcodebuild.log
+          if-no-files-found: ignore
