@@ -5,8 +5,7 @@ options:
     iOS: "17.0"
 packages:
   Fit3Kit:
-    url: https://github.com/GokulArumugam/Fit3Bridge
-    revision: f31d89295394c1d1f811786695877b44dfa64aea
+    path: Fit3Kit
 targets:
   Fit3Pulse:
     type: application
