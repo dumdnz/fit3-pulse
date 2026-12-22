@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   build:
-    # macOS 26 is the current Apple Silicon runner image. A separate Linux
+    # macOS 15 Intel is used as an alternate runner pool. A separate Linux
     # workflow retries only scheduler cancellations before the first step.
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - name: Checkout
